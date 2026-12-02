@@ -12,6 +12,17 @@ img{max-width:100%}
 </style>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Ulang Tahun Sayang</title>
+<script>
+/* animasi pembuka: dikunci sebelum halaman tampil pertama supaya tidak ada kedipan. Dilewati bila ada #tautan atau reduced-motion. */
+(function(){
+  var d = document.documentElement, skip = false;
+  try{ skip = !!location.hash || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  if(!skip){
+    d.className += ' intro-lock intro-pre';
+    setTimeout(function(){ d.className = d.className.replace(/\bintro-lock\b/g,''); }, 12000);
+  }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Nunito:wght@400;600;700&display=swap">
@@ -308,10 +319,85 @@ footer .big{font-family:var(--font-hand);font-size:2.2rem;color:var(--rose);line
   .fk,.candle.out .smoke,.pins,.spin,.mb-key,.nf,.gift-btn:not(.opened) .gift{animation:none}
   .polaroid,.btn,.gift .lid,.mb-lid{transition:none}
 }
+/* ====== animasi pembuka (hati yang menjadi portal) ====== */
+html.intro-lock{overflow:hidden}
+#intro{display:none;position:fixed;inset:0;z-index:48;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+html.intro-lock #intro{display:block;animation:introFail .01s linear 11s forwards}
+@keyframes introFail{to{visibility:hidden;opacity:0}}
+#intro .portal{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro .ibox{position:absolute;inset:0;overflow:hidden}
+.istage{position:absolute;left:50%;top:42%;width:min(40vw,190px);transform:translate(-50%,-50%)}
+.iheart{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 10px 22px rgba(163,35,89,.35))}
+.iheart .hp{fill:rgba(204,52,114,0);stroke:#fff;stroke-width:3.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+#intro.go .hp{animation:iDraw 1.3s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes iDraw{to{stroke-dashoffset:0}}
+#intro.fill .hp{fill:#cc3472;transition:fill .5s ease}
+#intro.beat .iheart{animation:iBeat .95s ease-in-out infinite}
+@keyframes iBeat{0%,100%{transform:scale(1)}18%{transform:scale(1.1)}32%{transform:scale(.98)}46%{transform:scale(1.07)}}
+.ring{position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;margin:-50% 0 0 -50%;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none}
+#intro.beat .ring{animation:iRipple 1.9s ease-out infinite}
+#intro.beat .ring.r2{animation-delay:.95s}
+@keyframes iRipple{0%{transform:scale(.7);opacity:.85}100%{transform:scale(2.3);opacity:0}}
+.ilines{position:absolute;left:0;right:0;top:calc(42% + min(18vw,86px) + 30px);display:grid;justify-items:center;padding:0 24px}
+.ln{grid-area:1/1;margin:0;font-family:var(--font-hand);font-weight:700;font-size:clamp(1.8rem,7vw,2.8rem);line-height:1.15;color:#8f1d4f;text-align:center;text-wrap:balance;text-shadow:0 2px 14px rgba(255,255,255,.7);opacity:0;transform:translateY(14px) scale(.97);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.ln.on{opacity:1;transform:none}
+.ln.off{opacity:0;transform:translateY(-12px)}
+.isp{position:absolute;color:#fff;line-height:1;opacity:.2;animation:iTwinkle 2.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes iTwinkle{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1.15)}}
+.ih{position:absolute;bottom:-40px;color:#fff;opacity:.55;animation:rise linear infinite;pointer-events:none}
+.iskip{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:700 .8rem/1 var(--font-body);letter-spacing:.06em;color:#a32359;opacity:0;transition:opacity .6s ease}
+#intro.hint .iskip{opacity:.65}
+#intro.pop .istage{animation:iPop .35s ease-in forwards}
+@keyframes iPop{to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+#intro.pop .ilines,#intro.pop .isp,#intro.pop .ih,#intro.pop .iskip{opacity:0;transition:opacity .25s ease}
+/* isi halaman muncul bertahap setelah portal terbuka */
+html.intro-pre .hero>*,html.intro-pre .nav{opacity:0}
+.hero>:nth-child(1){--i:0}.hero>:nth-child(2){--i:1}.hero>:nth-child(3){--i:2}.hero>:nth-child(4){--i:3}
+@keyframes introUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes introNav{from{opacity:0;transform:translateY(var(--ny,-14px))}to{opacity:1;transform:none}}
+html.revealed .hero>*{animation:introUp 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * .14s + .15s)}
+html.revealed .nav{animation:introNav .9s cubic-bezier(.2,.8,.2,1) .5s both}
+@media (max-width:640px){.nav{--ny:24px}}
+@media (prefers-reduced-motion:reduce){
+  #intro{display:none!important}
+  html.revealed .hero>*,html.revealed .nav{animation:none}
+}
 </style>
 
 <div class="hearts" id="hearts" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
+
+<div id="intro" aria-hidden="true">
+  <svg class="portal" width="100%" height="100%" focusable="false">
+    <defs>
+      <radialGradient id="ibg" cx=".5" cy=".42" r=".85"><stop offset="0" stop-color="#fff1f6"/><stop offset=".5" stop-color="#ffc9dc"/><stop offset="1" stop-color="#ff93b8"/></radialGradient>
+      <mask id="ihm">
+        <rect width="100%" height="100%" fill="#fff"/>
+        <g id="holeT"><g id="holeS" transform="scale(0)"><path transform="translate(-50 -44)" fill="#000" d="M50 82C20 60 6 44 6 28C6 15 16 6 28 6C37 6 45 11 50 19C55 11 63 6 72 6C84 6 94 15 94 28C94 44 80 60 50 82Z"/></g></g>
+      </mask>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#ibg)" mask="url(#ihm)"/>
+    <g id="rimT"><g id="rimS" transform="scale(0)" style="opacity:0">
+      <path transform="translate(-50 -44)" fill="none" stroke="#ff5c93" stroke-width="6" vector-effect="non-scaling-stroke" d="M50 82C20 60 6 44 6 28C6 15 16 6 28 6C37 6 45 11 50 19C55 11 63 6 72 6C84 6 94 15 94 28C94 44 80 60 50 82Z"/>
+      <path transform="translate(-50 -44)" fill="none" stroke="#fff" stroke-width="2.4" vector-effect="non-scaling-stroke" d="M50 82C20 60 6 44 6 28C6 15 16 6 28 6C37 6 45 11 50 19C55 11 63 6 72 6C84 6 94 15 94 28C94 44 80 60 50 82Z"/>
+    </g></g>
+  </svg>
+  <div class="ibox">
+    <span class="isp" style="left:14%;top:20%;font-size:22px;animation-delay:.1s">&#10022;</span>
+    <span class="isp" style="left:83%;top:16%;font-size:16px;animation-delay:.7s">&#10022;</span>
+    <span class="isp" style="left:9%;top:60%;font-size:14px;animation-delay:1.1s">&#10022;</span>
+    <span class="isp" style="left:90%;top:56%;font-size:24px;animation-delay:.4s">&#10022;</span>
+    <span class="isp" style="left:26%;top:86%;font-size:18px;animation-delay:1.5s">&#10022;</span>
+    <span class="isp" style="left:74%;top:84%;font-size:14px;animation-delay:.9s">&#10022;</span>
+    <span class="isp" style="left:52%;top:9%;font-size:12px;animation-delay:1.8s">&#10022;</span>
+    <div class="istage" id="istage">
+      <i class="ring"></i><i class="ring r2"></i>
+      <svg class="iheart" id="iheart" viewBox="0 0 100 90" focusable="false"><path class="hp" pathLength="1" d="M50 82C20 60 6 44 6 28C6 15 16 6 28 6C37 6 45 11 50 19C55 11 63 6 72 6C84 6 94 15 94 28C94 44 80 60 50 82Z"/></svg>
+    </div>
+    <div class="ilines"><p class="ln" id="ln1"></p><p class="ln" id="ln2"></p></div>
+    <p class="iskip">ketuk untuk melewati</p>
+  </div>
+</div>
 
 <nav class="nav" aria-label="Menu">
   <span class="brand">Happy Birthday</span>
@@ -573,6 +659,87 @@ footer .big{font-family:var(--font-hand);font-size:2.2rem;color:var(--rose);line
   var NS = 'http://www.w3.org/2000/svg';
 
   $$('.js-name').forEach(function(e){ e.textContent = CONFIG.name; });
+
+  /* ====== ANIMASI PEMBUKA: berjalan otomatis saat halaman dibuka (cocok untuk scan QR) ====== */
+  (function intro(){
+    var root = document.documentElement, el = document.getElementById('intro');
+    if(!el) return;
+    if(!root.classList.contains('intro-lock')){ el.parentNode.removeChild(el); return; }
+
+    var ln1 = $('#ln1'), ln2 = $('#ln2'), heart = $('#iheart');
+    var holeT = $('#holeT'), holeS = $('#holeS'), rimT = $('#rimT'), rimS = $('#rimS');
+    ln1.textContent = 'Hai, ' + CONFIG.name;
+    ln2.textContent = 'ada yang aku siapkan khusus untukmu';
+
+    /* hati kecil yang naik di layar pembuka */
+    var ibox = el.querySelector('.ibox'), k;
+    for(k=0;k<10;k++){
+      var h = document.createElement('span');
+      h.className = 'ih'; h.textContent = '♥';
+      h.style.left = (Math.random()*100) + '%';
+      h.style.fontSize = (12 + Math.random()*18) + 'px';
+      h.style.animationDuration = (5 + Math.random()*4) + 's';
+      h.style.animationDelay = (-Math.random()*6) + 's';
+      ibox.appendChild(h);
+    }
+
+    var timers = [], phase = 0, geo = null;
+    function at(ms, fn){ timers.push(setTimeout(fn, ms)); }
+    function setScale(s){
+      var t = 'scale(' + s.toFixed(4) + ')';
+      holeS.setAttribute('transform', t);
+      rimS.setAttribute('transform', t);
+    }
+    function place(){
+      var r = heart.getBoundingClientRect();
+      geo = { cx: r.left + r.width/2, cy: r.top + r.height/2, s0: r.width/100 };
+      var tr = 'translate(' + geo.cx.toFixed(1) + ' ' + geo.cy.toFixed(1) + ')';
+      holeT.setAttribute('transform', tr);
+      rimT.setAttribute('transform', tr);
+    }
+    function finish(){
+      phase = 2;
+      if(el.parentNode) el.parentNode.removeChild(el);
+      root.classList.remove('intro-lock');
+      window.scrollTo(0, 0);
+    }
+    function pop(){
+      if(phase) return;
+      phase = 1;
+      timers.forEach(clearTimeout); timers = [];
+      el.classList.add('pop');
+      place();
+      var W = window.innerWidth, H = window.innerHeight;
+      var d = Math.hypot(Math.max(geo.cx, W - geo.cx), Math.max(geo.cy, H - geo.cy));
+      var smax = d / 21, s0 = geo.s0, t0 = performance.now(), D = 1250;
+      rimS.style.opacity = '.95';
+      at(250, function(){ root.classList.remove('intro-pre'); root.classList.add('revealed'); });
+      at(520, function(){ if(typeof confetti === 'function') confetti(); });
+      (function frame(now){
+        var p = Math.min(1, (now - t0)/D);
+        setScale(s0 + (smax - s0) * Math.pow(p, 2.3));
+        rimS.style.opacity = (0.95 * (1 - Math.pow(p, 1.4))).toFixed(3);
+        if(p < 1) requestAnimationFrame(frame); else finish();
+      })(t0);
+    }
+    el.addEventListener('click', pop);
+
+    function start(){
+      window.scrollTo(0, 0);
+      el.classList.add('go');
+      at(900,  function(){ ln1.classList.add('on'); });
+      at(1100, function(){ el.classList.add('fill', 'beat'); });
+      at(1300, function(){ el.classList.add('hint'); });
+      at(2300, function(){ ln1.classList.remove('on'); ln1.classList.add('off'); });
+      at(2450, function(){ ln2.classList.add('on'); });
+      at(3900, function(){ ln2.classList.remove('on'); ln2.classList.add('off'); });
+      at(4050, pop);
+    }
+    /* tunggu font tulisan tangan sebentar supaya tidak berganti rupa di tengah animasi */
+    var started = false;
+    function go(){ if(started) return; started = true; start(); }
+    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(go); setTimeout(go, 1200); } else go();
+  })();
 
   /* hati melayang */
   if(!reduce){
